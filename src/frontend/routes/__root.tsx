@@ -9,6 +9,7 @@ import { queryClient } from "../lib/query-client";
 import { createAppTheme, useAppColor } from "../theme";
 import { useUiState } from "../lib/ui-state";
 import { NotFoundError, RootCrash } from "../components/root-error";
+import { useSlicerAppServices } from "../features/slicer-services/app-services";
 
 export const Route = createRootRoute({
     component: RootComponent,
@@ -26,6 +27,7 @@ function RootComponent(): ReactNode {
     const color = useAppColor(params.libraryId ?? tabId ?? DEFAULT_LIBRARY);
 
     const theme = useMemo(() => createAppTheme(color), [color]);
+    useSlicerAppServices();
 
     return (
         <QueryClientProvider client={queryClient}>

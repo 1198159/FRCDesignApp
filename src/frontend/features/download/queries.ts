@@ -102,6 +102,25 @@ export function useStepExportMutation(
     });
 }
 
+/** Exports the part and has Unlayered Slicer fetch it onto its plate; resolves with the file name. */
+export async function sendToSlicer(
+    bridge: SlicerBridge,
+    insertable: InsertableOut,
+    selection: PartialSelection | undefined,
+    downloadArgs: DownloadArgs
+): Promise<string> {
+    const translationId = await exportStep(insertable, selection, downloadArgs);
+    const handoff = await apiPost<SlicerHandoffOut>(
+        `/step-export/${translationId}/slicer-handoff`,
+        { body: {} }
+    );
+    await bridge.send("slicer.openProjectFromUrl", {
+        url: new URL(handoff.path, window.location.origin).href,
+        filename: handoff.fileName
+    });
+    return handoff.fileName;
+}
+
 /** Exports the part, then has Unlayered Slicer fetch it onto its plate. */
 export function useOpenInSlicerMutation(
     insertable: InsertableOut,
@@ -118,22 +137,13 @@ export function useOpenInSlicerMutation(
                 throw appError(m.downloadStepSlicerFailed({ name }));
             }
             showLoadingToast(m.downloadStepExporting({ name }), toastId);
-            const translationId = await exportStep(
-                insertable,
-                selection,
-                downloadArgs
-            );
-            const handoff = await apiPost<SlicerHandoffOut>(
-                `/step-export/${translationId}/slicer-handoff`,
-                { body: {} }
-            );
             try {
-                await bridge.send("slicer.openProjectFromUrl", {
-                    url: new URL(handoff.path, window.location.origin).href,
-                    filename: handoff.fileName
-                });
+                await sendToSlicer(bridge, insertable, selection, downloadArgs);
             } catch (error) {
-                console.error("Unlayered Slicer refused the file", error);
+                console.error(
+                    "Sending the part to Unlayered Slicer failed",
+                    error
+                );
                 throw appError(m.downloadStepSlicerFailed({ name }));
             }
         },

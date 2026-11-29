@@ -2,7 +2,9 @@ import { useSyncExternalStore } from "react";
 
 /** The bridge Unlayered Slicer injects into pages it trusts; see its WEB_APP_BRIDGE.md. */
 export interface SlicerBridge {
-    send(method: string, params: object): Promise<unknown>;
+    send(method: string, params?: object): Promise<unknown>;
+    on(event: string, handler: (data: unknown) => void): void;
+    off(event: string, handler: (data: unknown) => void): void;
 }
 
 declare global {
