@@ -60,6 +60,15 @@ export async function beginSession(
     }
 }
 
+/** Points this browser at a session another browser signed in; see browser-sign-in.ts. */
+export async function adoptSession(
+    c: AppContext,
+    sessionId: string
+): Promise<void> {
+    await getSession(c.env.KV, sessionId);
+    setAuthCookie(c, SESSION_COOKIE, sessionId, SESSION_TTL);
+}
+
 export async function saveSession(
     kv: KVNamespace,
     sessionId: string,
