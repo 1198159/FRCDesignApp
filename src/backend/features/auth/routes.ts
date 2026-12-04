@@ -7,6 +7,11 @@ import { getSeenHints } from "../hints/store";
 import { doCallback, doSignIn } from "./onshape-oauth";
 import { endSession } from "./session";
 import { getSignInCompanyId } from "./company";
+import {
+    claimBrowserSignIn,
+    finishBrowserSignIn,
+    startBrowserSignIn
+} from "./browser-sign-in";
 
 /** The OAuth redirects, mounted at /auth. */
 export const authRoutes = getApp();
@@ -55,3 +60,7 @@ authRoutes.get("/sign-out", async (c) => {
 authRoutes.get("/callback", async (c) => {
     return doCallback(c);
 });
+
+accessRoutes.post("/browser-sign-in", startBrowserSignIn);
+accessRoutes.post("/browser-sign-in/:code/claim", claimBrowserSignIn);
+authRoutes.get("/browser-sign-in/:code", finishBrowserSignIn);

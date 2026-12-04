@@ -19,3 +19,13 @@ export interface StepExportStatus {
 export function stepExportFilePath(translationId: string): string {
     return `/api/step-export/${translationId}/file`;
 }
+
+export interface SlicerHandoffOut {
+    /** Single-use and short-lived; resolve it against the page's origin. */
+    path: string;
+    fileName: string;
+}
+
+export function slicerHandoffPath(handoffId: string): string {
+    return `/api/slicer-handoff/${handoffId}`;
+}
